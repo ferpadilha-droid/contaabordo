@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Convite para uma viagem · Conta a Bordo</title>
+  <meta name="description" content="Você foi convidado para acompanhar as despesas de uma viagem no Conta a Bordo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#7C3AED">
+
+  <!-- Prévia no WhatsApp e em outros apps -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Conta a Bordo">
+  <meta property="og:title" content="Convite para uma viagem no Conta a Bordo">
+  <meta property="og:description" content="Toque para entrar na viagem e acompanhar as despesas.">
+  <meta property="og:image" content="https://ferpadilha-droid.github.io/contaabordo/convite/previa.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <link rel="icon" type="image/png" href="icone-192.png">
+
+  <style>
+    :root {
+      --roxo: #7C3AED;
+      --roxo-escuro: #5B21B6;
+      --texto: #1F1A2E;
+      --texto-suave: #6B6478;
+      --fundo: #F7F5FB;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+    }
+    main {
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+    img.logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.25);
+    }
+    h1 {
+      font-size: 1.5rem;
+      margin: 24px 0 8px;
+    }
+    p {
+      color: var(--texto-suave);
+      line-height: 1.5;
+      margin: 0 0 28px;
+    }
+    .botao {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+    .principal {
+      background: var(--roxo);
+      color: #fff;
+    }
+    .principal:active { background: var(--roxo-escuro); }
+    .secundario {
+      background: #fff;
+      color: var(--roxo);
+      border: 1.5px solid var(--roxo);
+    }
+    .aviso {
+      font-size: 0.875rem;
+      margin-top: 20px;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="icone-192.png" alt="Conta a Bordo">
+
+    <section id="convite-valido" hidden>
+      <h1>Você foi convidado para uma viagem</h1>
+      <p>Abra o <strong>Conta a Bordo</strong> para entrar na viagem e acompanhar as despesas com o grupo.</p>
+      <a id="abrir" class="botao principal" href="#">Abrir no Conta a Bordo</a>
+      <a id="baixar" class="botao secundario" href="#">Baixar o app</a>
+      <p class="aviso">Ainda não tem o app? Baixe, crie sua conta e depois toque de novo no link do convite.</p>
+    </section>
+
+    <section id="convite-invalido" hidden>
+      <h1>Convite inválido</h1>
+      <p>Este link de convite está incompleto. Peça para quem te convidou enviar o link de novo.</p>
+      <a id="baixar-invalido" class="botao secundario" href="#">Baixar o Conta a Bordo</a>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Identificadores técnicos do app (não aparecem como texto na página).
+      // PACOTE é o id permanente do app na Play Store — não muda com o nome.
+      var ESQUEMA = 'contaabordo';
+      var PACOTE = 'com.ferpadilha.rachou';
+      var LOJA = 'https://play.google.com/store/apps/details?id=' + PACOTE;
+
+      // O token vem DEPOIS do "#": a parte depois do # nunca é enviada ao
+      // servidor, então o token não fica registrado em lugar nenhum além
+      // do aparelho de quem abriu o link.
+      var token = decodeURIComponent((window.location.hash || '').replace(/^#/, '')).trim();
+      var tokenValido = /^[A-Za-z0-9-]{8,100}$/.test(token);
+
+      document.getElementById('baixar').href = LOJA;
+      document.getElementById('baixar-invalido').href = LOJA;
+
+      if (!tokenValido) {
+        document.getElementById('convite-invalido').hidden = false;
+        return;
+      }
+      document.getElementById('convite-valido').hidden = false;
+
+      var linkApp = ESQUEMA + '://join/' + token;
+      var isAndroid = /Android/i.test(navigator.userAgent);
+
+      // Android: link "intent" abre o app direto; se ele não estiver
+      // instalado, o Chrome vai sozinho para a Play Store (browser_fallback_url).
+      var linkIntent =
+        'intent://join/' + token +
+        '#Intent;scheme=' + ESQUEMA +
+        ';package=' + PACOTE +
+        ';S.browser_fallback_url=' + encodeURIComponent(LOJA) +
+        ';end';
+
+      var abrir = document.getElementById('abrir');
+      abrir.href = isAndroid ? linkIntent : linkApp;
+
+      // Tenta abrir sozinho uma vez. Alguns navegadores bloqueiam isso sem
+      // um toque — por isso o botão "Abrir no Conta a Bordo" fica sempre visível.
+      window.location.href = isAndroid ? linkIntent : linkApp;
+    })();
+  </script>
+</body>
+</html>
